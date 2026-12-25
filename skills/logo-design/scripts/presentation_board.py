@@ -18,8 +18,10 @@ spec.json (paths relative to the spec file; see templates/presentation-spec.exam
   "mockups": ["cup", "bag", "social"],     # optional explicit list (overrides industry preset)
   "nav": ["Shop", "Cafés", "Story"],       # optional website menu items
   "brand_color": "#B5532F", "greyscale": true, "final": false, "round": 1,
+  "blind": false, "hat_test": false,
   "concepts": [
     {"name": "Kiln K", "symbol": "b-symbol.svg", "lockup": "b-horizontal.svg", "stacked": "b-stacked.svg", "avatar": "b-avatar.svg",
+     "noun_tags": ["kiln arch", "letter K"],
      "idea": "One sentence.", "rationale": ["…", "…"]}
   ],
   "recommendation": "…"
@@ -131,6 +133,15 @@ ul.rat{padding-left:18px;margin:0}ul.rat li{margin:6px 0}
 .sticker .s{width:100px;height:100px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .shirt{width:210px;height:220px;display:flex;align-items:center;justify-content:center;position:relative}
 .shirt svg{position:absolute;inset:0}
+.hat{width:270px;height:210px;display:flex;align-items:center;justify-content:center;position:relative}
+.hat svg.cap-base{position:absolute;inset:0;width:100%;height:100%}
+.hat .emb{position:relative;top:-20px;display:flex;align-items:center;justify-content:center;width:64px;height:54px}
+.hat.hat-lg{width:100%;max-width:316px;height:244px}
+.hat.hat-lg .emb{top:-23px;width:78px;height:64px}
+.hatgrid{display:grid;gap:24px;margin-top:16px}
+.hatcard{background:var(--paper);border-radius:14px;padding:18px 18px 20px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ntags{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.ntags span{font-size:11px;font-weight:600;letter-spacing:.04em;background:var(--paper);border:1px solid var(--line);color:#4a4a46;padding:3px 10px;border-radius:20px}
 .badge{width:170px;height:235px;background:#fff;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;padding:20px 14px;gap:14px;position:relative;margin-top:30px}
 .badge:before{content:"";position:absolute;top:-60px;left:50%;width:22px;height:62px;transform:translateX(-50%)}
 .badge .hole{width:40px;height:8px;border-radius:4px;background:#ddd}.badge .nm{font-size:15px;font-weight:600}.badge .rl{font-size:10px;color:#777}
@@ -166,6 +177,37 @@ def text_on(bg):
     lin = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
     lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
     return "#fff" if 1.05 / (lum + 0.05) >= 3 else "#161616"
+
+
+_HAT_SEQ = 0
+
+
+def cap_svg(crown_color):
+    """Clean 6-panel baseball cap silhouette for embroidered hat-test mockups."""
+    global _HAT_SEQ
+    _HAT_SEQ += 1
+    gid = f"hat-shade-{_HAT_SEQ}"
+    safe_color = html.escape(crown_color)
+    return (
+        f'<svg class="cap-base" viewBox="0 0 280 215" aria-hidden="true">'
+        f'<ellipse cx="140" cy="186" rx="112" ry="16" fill="rgba(0,0,0,.14)"/>'
+        f'<path d="M44 134 C44 64 86 30 140 30 C194 30 236 64 236 134 Z" fill="{safe_color}"/>'
+        f'<path d="M44 134 C44 64 86 30 140 30 C194 30 236 64 236 134 Z" fill="url(#{gid})" opacity="0.22"/>'
+        f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#fff" stop-opacity="0"/>'
+        f'<stop offset="100%" stop-color="#000"/></linearGradient></defs>'
+        f'<path d="M140 31 L140 128" stroke="rgba(0,0,0,.16)" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>'
+        f'<path d="M95 40 C78 68 70 98 68 131" stroke="rgba(0,0,0,.13)" stroke-width="1.2" fill="none"/>'
+        f'<path d="M185 40 C202 68 210 98 212 131" stroke="rgba(0,0,0,.13)" stroke-width="1.2" fill="none"/>'
+        f'<ellipse cx="140" cy="29" rx="9" ry="5" fill="{safe_color}" stroke="rgba(0,0,0,.18)" stroke-width="1"/>'
+        f'<path d="M36 132 C84 118 196 118 244 132 C258 148 256 164 240 172 C202 184 78 184 40 172 C24 164 22 148 36 132 Z" '
+        f'fill="{safe_color}"/>'
+        f'<path d="M36 132 C84 118 196 118 244 132 C258 148 256 164 240 172 C202 184 78 184 40 172 C24 164 22 148 36 132 Z" '
+        f'fill="#000" opacity="0.16"/>'
+        f'<path d="M46 138 C92 126 188 126 234 138" stroke="rgba(255,255,255,.18)" stroke-width="1.2" fill="none"/>'
+        f'<path d="M40 156 C90 168 190 168 240 156" stroke="rgba(0,0,0,.16)" stroke-width="1" stroke-dasharray="4 3" fill="none"/>'
+        f'</svg>'
+    )
 
 
 def mock_html(kind, c):
@@ -241,6 +283,10 @@ def mock_html(kind, c):
                  f'L190 35 L150 10 Q105 40 60 10 Z" fill="{tile}"/></svg>')
         return (f'<div class="m" style="background:#e4e1dc"><div class="shirt">{shirt}<img class="{wat}" src="{avt}" style="position:relative;max-height:56px;max-width:70px;margin-top:10px"></div>'
                 '<span class="lbl">T-shirt</span></div>')
+    if kind == "hat":
+        return (f'<div class="m" style="background:#e2e5e9"><div class="hat">{cap_svg(tile)}'
+                f'<div class="emb"><img class="{wat}" src="{avt}" style="max-height:54px;max-width:64px"></div></div>'
+                '<span class="lbl">Embroidered hat</span></div>')
     if kind == "badge":
         return (f'<div class="m" style="background:#d9dde2"><div class="badge"><div class="hole"></div><img class="{cls}" src="{stack}" style="max-height:{70 if stack != lock else 34}px;max-width:130px">'
                 '<div class="nm">Alex Morgan</div><div class="rl">Speaker</div></div><span class="lbl">Event badge</span></div>')
@@ -257,7 +303,7 @@ def mock_html(kind, c):
 
 
 ALL_MOCKUPS = ["payment-card", "business-card", "app-icon", "website", "signage", "tote", "social", "cup", "bag", "shopping-bag", "box",
-               "readme", "terminal", "sticker", "tshirt", "badge", "favicon-tab"]
+               "readme", "terminal", "sticker", "tshirt", "hat", "badge", "favicon-tab"]
 
 
 def pick_mockups(spec):
@@ -275,6 +321,7 @@ def main():
     ap.add_argument("spec", nargs="?")
     ap.add_argument("-o", "--out", default="presentation.html")
     ap.add_argument("--list-mockups", action="store_true")
+    ap.add_argument("--hat-test", action="store_true", help="add a dedicated wearable Hat Test review slide")
     ap.add_argument("--png-dir", help="also export every slide as slide-NN.png (needs Chrome/Chromium)")
     a = ap.parse_args()
     if a.list_mockups:
@@ -292,6 +339,8 @@ def main():
     color = spec.get("brand_color", "#161616")
     grey = spec.get("greyscale", True)
     final = spec.get("final", False)
+    blind = spec.get("blind", False)
+    hat_test = a.hat_test or bool(spec.get("hat_test", False))
     cls = "g" if grey else ""
     tile = "#161616" if grey else (spec.get("tile_color") or color)
     date = spec.get("date") or datetime.date.today().isoformat()
@@ -354,9 +403,12 @@ def main():
         label = spec.get("label") or ((custom_title.capitalize() if custom_title else "Final design") if final
                                       else f"Concept {chr(65 + i)}")
         rat = "".join(f"<li>{html.escape(r)}</li>" for r in c.get("rationale", []))
-        sizes = "".join(f'<div><img class="{cls}" src="{av}" style="height:{s}px">{s}px</div>' for s in (16, 24, 32, 64))
+        ntags = ""
+        if c.get("noun_tags"):
+            ntags = '<div class="ntags">' + "".join(f"<span>{html.escape(str(t))}</span>" for t in c["noun_tags"]) + "</div>"
+        sizes = "".join(f'<div><img class="{cls}" src="{av}" style="height:{s}px">{s}px</div>' for s in (16, 24, 32, 64, 72))
         slides.append(f"""<section class="slide"><div class="kicker">{label}</div><h2>{html.escape(c.get('name', ''))}</h2>
-<p class="idea">{html.escape(c.get('idea', ''))}</p>
+{ntags}<p class="idea">{html.escape(c.get('idea', ''))}</p>
 <div class="hero"><div class="stage"><img class="{cls}" src="{lock}"></div>
 <div><ul class="rat">{rat}</ul><div class="sizes">{sizes}</div><div class="rev"><img class="{'' if (c.get('lockup_on_dark') and not grey) else 'w'}" src="{uri(c['lockup_on_dark'], base) if (c.get('lockup_on_dark') and not grey) else lock}" style="max-height:44px;max-width:300px"></div></div></div>
 {foot(len(slides) + 1)}</section>""")
@@ -365,13 +417,32 @@ def main():
         cells = "".join(mock_html(k, ctx) for k in mockups)
         slides.append(f"""<section class="slide"><div class="kicker">{label} · in use</div><h2>{html.escape(c.get('name', ''))}</h2>
 <div class="mock">{cells}</div>{foot(len(slides) + 1)}</section>""")
+    if hat_test and items:
+        cols = min(len(items), 3)
+        hcells = []
+        for i, (c, sym, _lock) in enumerate(items[:3]):
+            av_hat = uri(c["symbol_on_tile"], base) if (not grey and c.get("symbol_on_tile")) else (
+                uri(c["symbol_on_dark"], base) if (not grey and c.get("symbol_on_dark")) else sym)
+            w_hat = "" if (not grey and (c.get("symbol_on_tile") or c.get("symbol_on_dark"))) else "w"
+            crown = tile if cols > 1 or not final else "#161616"
+            hcells.append(f'<div class="hatcard"><div class="hat hat-lg">{cap_svg(crown)}'
+                          f'<div class="emb"><img class="{w_hat}" src="{av_hat}" style="max-height:60px;max-width:74px"></div></div>'
+                          f'<b>{html.escape(c.get("name", f"Concept {chr(65 + i)}"))}</b></div>')
+            if cols == 1:
+                hcells.append(f'<div class="hatcard"><div class="hat hat-lg">{cap_svg(tile)}'
+                              f'<div class="emb"><img class="{w_hat}" src="{av_hat}" style="max-height:60px;max-width:74px"></div></div>'
+                              f'<b>On brand colour</b></div>')
+                cols = 2
+        slides.append(f"""<section class="slide"><div class="kicker">Wearable pride check</div><h2>The hat test</h2>
+<p class="idea muted">Would staff and customers genuinely feel comfortable wearing this off the clock?</p>
+<div class="hatgrid" style="grid-template-columns:repeat({cols},1fr)">{''.join(hcells)}</div>{foot(len(slides) + 1)}</section>""")
     if len(items) > 1:
         cells = "".join(f'<div class="c"><img class="{cls}" src="{lock}"><img class="{cls}" src="{sym}" style="height:32px">'
                         f'<b>{chr(65 + i)} · {html.escape(c.get("name", ""))}</b><span class="muted" style="text-align:center">{html.escape(c.get("idea", ""))}</span></div>'
                         for i, (c, sym, lock) in enumerate(items))
         slides.append(f"""<section class="slide"><div class="kicker">Side by side</div><h2>{len(items)} directions</h2>
 <div class="cmp" style="grid-template-columns:repeat({len(items)},1fr)">{cells}</div>{foot(len(slides) + 1)}</section>""")
-    if spec.get("recommendation"):
+    if spec.get("recommendation") and not blind:
         steps = spec.get("next_steps") or ([] if final else ["Choose a direction (or name what you like in each).",
                                                              "We refine it: geometry, optical corrections, lockups.",
                                                              "Colour and typography options for the chosen direction.",

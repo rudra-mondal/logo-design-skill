@@ -39,6 +39,12 @@ icon, about **9 in 10** full logos are wide horizontal lockups (aspect ratio abo
 **3 in 4** icons are near-square (0.8–1.25 : 1). Designing the symbol and the lockup as a *pair* from day one
 is the norm, not the exception.
 
+**Icon-first digital survival.** Design the standalone square hero icon *upfront* so it reads sharply at
+**72 × 72 px** (social avatars, app lists, mobile headers) and down to 16 px. Pure wordmarks collapse into an
+illegible horizontal bar at that size, and retrofitting a symbol onto an existing wordmark later rarely feels
+native. The rare exception is a name that condenses cleanly into an ultra-simple 2-letter geometric monogram
+capable of standing alone without a full modular suite.
+
 ---
 
 ## 2. Wordmark (logotype)

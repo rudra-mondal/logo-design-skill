@@ -5,6 +5,12 @@ built over years. Read this when the user asks to modernise, refresh, update or 
 
 ## 1. First: should it change at all?
 
+Run a quick **4-signal legacy audit** first — if the current mark triggers 2+ signals, replacement or refresh is justified:
+1. **Hard to read** at normal viewing distance or glance speed.
+2. **Overly complex** (too many shapes, effects, lines or competing ideas).
+3. **Fails at small sizes** (collapses at 72 × 72 px avatars, 32 px icons or 16 px favicons).
+4. **Not memorable** (no singular silhouette or defining feature someone could sketch from memory).
+
 Good reasons:
 - The business has changed (merger, new offering, new audience, new positioning — e.g. from discount to premium).
 - The mark fails functionally: illegible small, unusable on screens, can't be embroidered, breaks in one colour.

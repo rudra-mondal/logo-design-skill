@@ -16,24 +16,32 @@ to deliver at the end. Also covers the working relationship (fees, spec work, ri
 ## 1. Presentation rounds
 
 A typical project has three presentations:
-1. **Concepts (the checkpoint)** — three distinct directions at ~80 % finish, **in greyscale**, each with a one-sentence
-   idea and a short rationale tied to the brief, shown as one overview image (`scripts/concept_sheet.py`). End by
-   offering the full kit and wait. Goal: choose a direction. Nothing else is produced before this answer.
-2. **Refinement** — the chosen direction refined (optical corrections, type, lockups) with **colour** options,
-   researched against competitors' palettes, shown in context with mockups (`scripts/presentation_board.py`).
-3. **Final kit** — the approved mark with the system (palette, typography, variants), key applications, the file set
-   and the usage guide.
+1. **Round 1 — Pure symbol concepts (the checkpoint)** — **3** (fast track), **6–9** (standard) or **12–15**
+   (deep/multi-stakeholder) distinct **symbol-only marks in pure black-and-white + reversed white-on-black**
+   (`scripts/concept_sheet.py --strict-bw --reversed-grid`). **No colour, no typography, no mockups ("smoke and
+   mirrors") and no full systems.** Label the exact approved brand nouns on each card (`--noun-tags`) so clever
+   geometry survives internal forwarding. Goal: pick 1 direction (or Top 3 finalists). *(Exception: present **1 concept**
+   only for pro-bono / ultra-low-budget work with upfront take-it-or-leave-it agreement, or an instant breakthrough.)*
+2. **Round 2 — Refinement / optional Top-3 brand worlds** — expand the chosen mark (or the Top 3 finalists when teams
+   want to compare options in context) with colour options researched against competitors, matching-geometry
+   typography, patterns and mockups including the **hat test** (`scripts/presentation_board.py --hat-test`).
+3. **Final kit** — the approved mark with the full system (palette, typography, variants), key applications, export
+   files and usage guidelines.
 
-In a chat with an AI designer, rounds 2 and 3 are often merged: once the user approves a direction and asks for the
-kit, deliver the refined mark, colour, lockups, board, exports and guidelines together. Never merge round 1 into the
-others unless the user explicitly asked you not to check in.
+In a chat with an AI designer, rounds 2 and 3 are often merged once the user picks a single direction and asks for the
+kit. Never merge round 1 into the others unless the user explicitly asked you not to check in.
 
-Why three concepts? Enough for a real choice, few enough to develop properly. Three well-developed concepts beat a
-dozen half-developed ones, and showing too many signals a lack of conviction. Make the three genuinely different
-(e.g. a custom wordmark, a letterform symbol, a pictorial/abstract symbol) rather than three variations of one idea.
+**Why strip colour, type and mockups from Round 1?**
+- **Colour** triggers personal vetoes ("I hate orange") that kill strong marks prematurely.
+- **Typography & full systems** trigger *Frankensteining* — clients asking to bolt Font A onto Symbol B — and drag
+  reviews into long tangents. Showing pure B&W symbols alone keeps mashup requests rare.
+- **Mockups** act as smoke and mirrors: glossy polish cannot save a weak core idea.
 
-Why greyscale first? Colour triggers personal preferences ("I hate green") that derail the conversation about the idea.
-Form must stand on its own.
+**Why offer higher volume (6–15) on high-stakes or committee projects?**
+Clients naturally want to leave a "fingerprint" on the project. Involving them early on the Brand Noun List and a wide
+set of raw B&W vectors satisfies that ownership early — dramatically cutting destructive late-stage revisions and
+preventing *"did you try X?"* backtracking. Keep each slide dead simple (**5–10 words + 1 mark** — easy to grasp at a
+glance, even if forwarded without you). Make the options genuinely distinct rather than variations of one idea.
 
 ## 2. Structure of a concept presentation
 
@@ -69,11 +77,26 @@ the brand quickly and simply; the rest is the job of the identity system and the
 
 ## 4. Feedback, committees and decision-makers
 
+- **Never dump a bare PDF.** Always walk the decision-maker through every mark live (or record a short walkthrough
+  video if live isn't possible). Dropping unguided options triggers decision anxiety, and letting someone else relay
+  your rationale risks killing the strongest mark.
 - **Know who decides** and involve them directly in presentations. Feedback relayed through intermediaries loses
   context; decisions made without the decision-maker get reversed.
+- **Multi-stakeholder Round 1 voting protocol ("senior voice last"):**
+  1. Show each mark briskly in pure B&W (and W&B) with **no comments until the end**.
+  2. Close on the labeled comparison grid (`concept_sheet.py --grid-mode --reversed-grid --blind --numeric`).
+  3. Enforce **positive-only framing**: *"Only talk about the ones you like — ignore the rest for now."*
+  4. Have everyone write their **Top 3 gut picks privately** first (nobody sees anyone else's paper — in the wild,
+     nobody stands next to a logo to explain it).
+  5. Go around the room sharing favourites, and have the **top decision-maker speak last** so their opinion doesn't
+     anchor or poison subordinates into echoing it.
+  6. Allow **1–2 days** to sit with the sheet before locking Top 3 finalists — and enforce **no revisions yet** on
+     Round 1 picks. Move straight to developing finalists in colour, type and mockups.
+- **Evaluate mashup requests honestly.** If a stakeholder asks to combine pieces of two concepts, test it objectively:
+  if it genuinely improves the mark, keep it; if it breaks the geometry or looks awful, say so plainly and show why.
 - **Committees**: many voices tend toward consensus on the least objectionable (weakest) option, and people conform to
-  the loudest opinion. Present to the smallest group that includes the decision-maker; collect individual written
-  feedback against the criteria rather than open debate; keep focus groups for comprehension checks, not taste votes.
+  the loudest opinion. Present to the smallest group that includes the decision-maker; keep focus groups for
+  comprehension checks, not taste votes.
 - **Value all feedback** — even irritating feedback contains information. Clients usually know their business better
   than the designer. Don't fall in love with your own work, and never demonise the client.
 - **Translate feedback into problems**: "Make it bigger" may mean "it lacks presence"; "I don't like the colour" may mean

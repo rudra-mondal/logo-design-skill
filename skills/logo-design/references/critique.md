@@ -6,7 +6,10 @@ before a redesign. Be specific, kind and useful: name what works, what doesn't, 
 ## Method
 
 1. **Understand the context first** — what the organisation does, for whom, what it should feel like. A logo can only
-   be judged against its purpose. If unknown, ask one question or state assumptions.
+   be judged against its purpose. If unknown, ask one question or state assumptions. Separate **uncontrollable external
+   factors** (*time*, *marketing budget*, *product quality*) from the **seven controllable design traits** (*care/craft*,
+   *objective visual balance*, *originality*, *zero-friction functionality*, *colour*, *story*, *simplicity*) so you
+   critique execution fairly rather than confusing fame with craft.
 2. **First impression (2 seconds)** — what do you see, feel, and remember? What would a stranger call it?
 3. **Technical pass** — if an SVG is available, run `scripts/svg_audit.py` and `scripts/preview_sheet.py`, then look at
    the preview. For a raster image, reason visually about the same checks.
@@ -48,6 +51,10 @@ outweighs a high total.
 | Fails on photos | No graphic device | Add an outline/container version |
 | Hidden meaning nobody sees | Too subtle or too complex | Make it a bonus, not the point — or simplify until it reads |
 | Unfortunate reading | Designer blindness after long exposure | Change the offending shape; test with fresh eyes |
+| Client asks to "make the logo bigger" | Layout/ad feels generic without brand DNA | Keep logo scale disciplined; embed brand colours, voice and geometric breadcrumbs from the mark into the layout |
+| Fails the wearable "hat test" | Too corporate, stiff or gimmicky to wear off the clock | Simplify silhouette, remove cluttered borders/taglines, improve craft until people feel proud wearing it |
+| Feels like a one-laugh visual pun | Overly clever gag built for quick attention | Strip the gimmick; ground the mark in a calmer, 50-year structural idea |
+| Looks stretched or warped | Non-uniform scaling or auto-warped badge `<textPath>` | Restore true geometric aspect ratio; draw curved badge lettering optically as paths |
 
 ## Output format
 

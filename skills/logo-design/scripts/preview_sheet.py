@@ -4,14 +4,16 @@
 Shows every concept at a ladder of sizes (16 px upward), a pixel-level favicon test, on light / dark /
 brand-colour / photographic / patterned backgrounds, in treatments that expose weaknesses (greyscale,
 one-colour black and white, squint blur, mirror, 180° rotation), in real contexts (browser tab, app icon,
-avatar crop, website header, business card), side by side with other concepts, and on a "shelf" next to
-reference logos (competitors or library examples) to judge distinctiveness.
+avatar crop, website header, business card), side by side with other concepts, on a "shelf" next to
+reference logos (competitors or library examples) to judge distinctiveness, and on a 16-logo 1-colour
+dark sponsor wall to test zero-friction parity.
 
 Usage:
   python3 scripts/preview_sheet.py concept-a.svg concept-b.svg -o preview.html
   python3 scripts/preview_sheet.py logo.svg --brand-color "#0F7C80" --name "Harbor" -o preview.html
   python3 scripts/preview_sheet.py logo.svg --refs-industry payments-fintech -o shelf.html
   python3 scripts/preview_sheet.py logo.svg --refs a.svg b.svg c.svg -o shelf.html
+  python3 scripts/preview_sheet.py logo.svg --sponsor-wall -o sponsor.html
   python3 scripts/preview_sheet.py v1.svg v2.svg v3.svg --compare-only -o compare.html
 
 Open the HTML in a browser (agents: use the browser/screenshot tool) and actually look at it.
@@ -27,7 +29,7 @@ sys.dont_write_bytecode = True  # keep the skill folder clean (no __pycache__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import svglib  # noqa: E402
 
-SIZES = [16, 20, 24, 32, 48, 64, 96, 128, 256]
+SIZES = [16, 20, 24, 32, 48, 64, 72, 96, 128, 256]
 
 CSS = """
 :root{--ink:#1b1b1b;--muted:#6d6d6d;--line:#e4e4e0;--paper:#fafaf8}
@@ -53,6 +55,13 @@ h2{font-size:17px;margin:28px 0 10px}h3{font-size:13px;text-transform:uppercase;
 .avatar{width:96px;height:96px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .shelf .cell{align-items:stretch}.shelf .tile{height:110px;width:100%;background:#fff}.shelf .me{outline:3px solid #e8505b;outline-offset:2px}
+.sponsor-wall{background:#14161a;border-radius:14px;padding:28px 26px 22px;color:#cfd3d8}
+.sponsor-wall .sw-head{text-align:center;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8a9099;margin-bottom:20px}
+.sponsor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:center}
+.sponsor-grid .sw-cell{height:76px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:12px;border:1px solid rgba(255,255,255,.06);position:relative}
+.sponsor-grid .sw-cell.me{border:1.5px dashed #e8505b;background:rgba(232,80,91,.06)}
+.sponsor-grid .sw-cell img{max-height:42px;max-width:128px;object-fit:contain;filter:brightness(0) invert(1);opacity:.92}
+.sponsor-grid .sw-tag{position:absolute;bottom:4px;right:7px;font-size:9px;color:#e8505b;letter-spacing:.05em}
 .grey img{filter:grayscale(1)}
 img.mono-black{filter:brightness(0)}img.mono-white{filter:brightness(0) invert(1)}
 """
@@ -64,8 +73,9 @@ CHECKLIST = """<ul class="checklist">
 <li>Does the reversed (white on dark) version look heavier? (irradiation → thin it)</li>
 <li>Any unintended readings when mirrored or rotated 180°?</li>
 <li>Does it hold up on the brand colour, a photo and a pattern?</li>
-<li>In the favicon/app-icon tests, is the symbol optically sized and centred?</li>
-<li>On the shelf: does it stand out from the references, or blend in?</li>
+<li>In the favicon / 72 px avatar tests, is the symbol optically sized and centred?</li>
+<li>On the shelf &amp; 16-logo 1-colour dark sponsor wall: does it hold its own without colour?</li>
+<li>Would staff and customers feel proud wearing this on a plain hat off the clock?</li>
 <li>Greyscale: do colour segments still separate by value?</li>
 <li>Would you recognise it again tomorrow from memory?</li></ul>"""
 
@@ -140,8 +150,10 @@ def concept_block(name, uri, aspect, brand, idx):
     out.append(f"<div class='cell'><div class='phone'>{apps}<div class='app'>{icon}{html.escape(name[:10])}</div>{apps[:0]}"
                + "".join("<div class='app'><div class='ico'></div>app</div>" for _ in range(5))
                + "</div><div class='cap'>app icon (white symbol on brand colour)</div></div>")
+    out.append(f"<div class='cell'><div class='avatar' style='width:72px;height:72px;background:#fff'>{img(uri, h=44, w=54)}</div>"
+               f"<div class='cap'>72 px avatar crop (mobile/social)</div></div>")
     out.append(f"<div class='cell'><div class='avatar' style='background:#fff'>{img(uri, h=58, w=70)}</div>"
-               f"<div class='cap'>avatar circle crop</div></div>")
+               f"<div class='cap'>96 px avatar circle crop</div></div>")
     out.append(f"<div class='cell'><div class='nav'>{img(uri, h=30 if not square else 34, w=180)}<span class='sp'></span>"
                f"<span>Product</span><span>Pricing</span><span>About</span><span class='btn'>Sign up</span></div>"
                f"<div class='cap'>website header</div></div>")
@@ -183,6 +195,35 @@ def shelf_block(items, refs):
     return "\n".join(out)
 
 
+def sponsor_wall_block(items, refs):
+    """16-slot 1-colour white-on-dark event sponsor wall testing zero-friction monochrome parity."""
+    slots = [(name, uri, True) for name, uri, _ in items]
+    need = max(0, 16 - len(slots))
+    for p in refs[:need]:
+        slots.append((os.path.basename(p), svglib.svg_data_uri(p), False))
+    random.Random(19).shuffle(slots)
+    out = ["<section><h2>16-logo 1-colour sponsor wall</h2><p class='cap' style='text-align:left'>Every mark is forced to "
+           "flat white on dark, like an event banner or die-cut wall. Yours is outlined with a dashed coral box — check "
+           "whether its silhouette, weight and negative space hold equal presence with zero colour.</p>"
+           "<div class='sponsor-wall'><div class='sw-head'>Official Partners &amp; Sponsors</div><div class='sponsor-grid'>"]
+    for name, uri, me in slots:
+        tag = "<span class='sw-tag'>YOURS</span>" if me else ""
+        out.append(f"<div class='sw-cell{' me' if me else ''}' title='{html.escape(name)}'>{img(uri, h=42, w=128)}{tag}</div>")
+    out.append("</div></div></section>")
+    return "\n".join(out)
+
+
+def default_sponsor_refs(n):
+    try:
+        with open(svglib.CATALOG_PATH, encoding="utf-8") as fh:
+            cat = json.load(fh)
+    except OSError:
+        return []
+    rows = [r for r in cat if r.get("exemplary") and r.get("n_colors", 99) <= 3 and not r.get("gradients")]
+    rows.sort(key=lambda r: (r.get("variant") != "main", r.get("anchors", 999)))
+    return [os.path.join(svglib.LIBRARY_SVG_DIR, r["file"]) for r in rows[:n]]
+
+
 def refs_for_industry(industry, n):
     with open(svglib.CATALOG_PATH, encoding="utf-8") as fh:
         cat = json.load(fh)
@@ -201,6 +242,7 @@ def main():
     ap.add_argument("--refs", nargs="*", default=[], help="reference SVGs for the shelf test")
     ap.add_argument("--refs-industry", help="pull shelf references from the library by industry")
     ap.add_argument("--refs-count", type=int, default=11)
+    ap.add_argument("--sponsor-wall", action="store_true", help="include a 16-logo 1-colour dark sponsor wall (auto-shown when refs are given)")
     ap.add_argument("--compare-only", action="store_true", help="only the side-by-side section")
     a = ap.parse_args()
 
@@ -236,6 +278,18 @@ def main():
             body.append(concept_block(label, uri, aspect, a.brand_color, i))
     if refs:
         body.append(shelf_block(items, refs))
+    if refs or a.sponsor_wall:
+        wall_refs = list(refs)
+        need = max(0, 16 - len(items))
+        if len(wall_refs) < need:
+            seen = {os.path.basename(p) for p in wall_refs}
+            for p in default_sponsor_refs(need + len(seen)):
+                if os.path.basename(p) not in seen:
+                    wall_refs.append(p)
+                    seen.add(os.path.basename(p))
+                if len(wall_refs) >= need:
+                    break
+        body.append(sponsor_wall_block(items, wall_refs))
     body.append("</div>")
     doc = (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Logo test — {html.escape(brand_name)}</title>"
            f"<meta name='viewport' content='width=device-width,initial-scale=1'><style>{CSS}</style></head>"

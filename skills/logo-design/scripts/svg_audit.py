@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Audit a logo SVG against logo-design principles and production rules.
 
-Checks structure (viewBox, title, text/raster/filters), colour discipline, complexity versus the
+Checks structure (viewBox, title, text/textPath/raster/filters), geometric distortion (non-uniform scale,
+skew, preserveAspectRatio="none"), colour discipline, filled-shape ink density, complexity versus the
 reference library, near-miss angles (lines 0.3–3° off a clean angle), tiny details that vanish when small,
 padding/centring inside the viewBox, strokes that should be expanded, and white "fake knockouts".
 
@@ -9,6 +10,7 @@ Usage:
   python3 scripts/svg_audit.py logo.svg [more.svg ...]
   python3 scripts/svg_audit.py logo.svg --json            # machine-readable
   python3 scripts/svg_audit.py logo.svg --bg "#0F7C80"    # also report contrast of colours on a background
+  python3 scripts/svg_audit.py a.svg b.svg --noun-spec nouns.json  # check noun-pair uniqueness & kill list
 
 Exit code is 0 unless a file cannot be parsed. Findings are advice, not law: a deliberate choice can
 override a warning — but you should be able to say why.
@@ -35,6 +37,180 @@ def load_stats():
         return None
 
 
+def _point_in_ring(px, py, pts):
+    inside = False
+    n = len(pts)
+    if n < 3:
+        return False
+    j = n - 1
+    for i in range(n):
+        xi, yi = pts[i]
+        xj, yj = pts[j]
+        if ((yi > py) != (yj > py)) and (px < (xj - xi) * (py - yi) / (yj - yi) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def _winding_number(px, py, pts):
+    wn = 0
+    n = len(pts)
+    if n < 3:
+        return 0
+    for i in range(n):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % n]
+        if y1 <= py:
+            if y2 > py and ((x2 - x1) * (py - y1) - (px - x1) * (y2 - y1)) > 0:
+                wn += 1
+        elif y2 <= py and ((x2 - x1) * (py - y1) - (px - x1) * (y2 - y1)) < 0:
+            wn -= 1
+    return wn
+
+
+def estimate_ink_ratio(root, box, grid=36):
+    """Painter's-algorithm estimate of visible filled ink inside `box` (0..1); None if empty or too complex."""
+    x0, y0, x1, y1 = box
+    bw, bh = x1 - x0, y1 - y0
+    if bw <= 0 or bh <= 0:
+        return None
+    parents = {c: p for p in root.iter() for c in p}
+    shapes = []
+    total_segs = 0
+    for el, m in svglib.iter_shapes(root):
+        fill = svglib.resolve_paint(el, parents, "fill")
+        if not fill:
+            continue
+        is_white = fill != "url" and svglib.lightness(fill) > 0.97
+        # Resolve inherited fill-rule
+        rule = "nonzero"
+        node = el
+        while node is not None:
+            props = svglib.style_props(node)
+            fr = props.get("fill-rule", node.get("fill-rule"))
+            if fr and fr.strip().lower() in ("evenodd", "nonzero"):
+                rule = fr.strip().lower()
+                break
+            node = parents.get(node)
+        rings = []
+        for sp in svglib.shape_to_subpaths(el):
+            pts = []
+            for seg in sp:
+                spts = [svglib.apply(m, p) for p in svglib.segment_points(seg, steps=8)]
+                pts.extend(spts[:-1] if len(spts) > 1 else spts)
+            if len(pts) >= 3:
+                total_segs += len(pts)
+                if total_segs > 2500:
+                    return None
+                xs = [p[0] for p in pts]
+                ys = [p[1] for p in pts]
+                rings.append((pts, (min(xs), min(ys), max(xs), max(ys))))
+        if rings:
+            shapes.append((is_white, rule, rings))
+    if not shapes:
+        return None
+    ink = 0
+    total = grid * grid
+    for gy in range(grid):
+        py = y0 + (gy + 0.5) * bh / grid
+        for gx in range(grid):
+            px = x0 + (gx + 0.5) * bw / grid
+            val = 0
+            for is_white, rule, rings in shapes:
+                hit = False
+                if rule == "evenodd":
+                    parity = False
+                    for pts, rbb in rings:
+                        if rbb[0] <= px <= rbb[2] and rbb[1] <= py <= rbb[3] and _point_in_ring(px, py, pts):
+                            parity = not parity
+                    hit = parity
+                else:
+                    wn = 0
+                    for pts, rbb in rings:
+                        if rbb[0] <= px <= rbb[2] and rbb[1] <= py <= rbb[3]:
+                            wn += _winding_number(px, py, pts)
+                    hit = wn != 0
+                if hit:
+                    val = 0 if is_white else 1
+            ink += val
+    return round(ink / total, 3)
+
+
+def check_distortions(root):
+    """Return (non_uniform_count, skew_count, aspect_none) inspecting visible elements only."""
+    non_uniform, skew = 0, 0
+    aspect_none = (root.get("preserveAspectRatio") or "").strip().lower() == "none"
+
+    def walk(el, hidden):
+        nonlocal non_uniform, skew
+        tag = svglib.local(el.tag)
+        if tag in ("defs", "clipPath", "mask", "pattern", "symbol", "marker", "title", "desc", "metadata", "style"):
+            hidden = True
+        if not hidden:
+            tr = el.get("transform")
+            if tr:
+                if re.search(r"\bskew[XY]\s*\(", tr):
+                    skew += 1
+                m = svglib.parse_transform(tr)
+                a, b, c, d = m[0], m[1], m[2], m[3]
+                lx, ly = math.hypot(a, b), math.hypot(c, d)
+                if lx > 1e-6 and ly > 1e-6:
+                    if abs(lx - ly) / max(lx, ly) > 0.015:
+                        non_uniform += 1
+                    dot = abs(a * c + b * d) / (lx * ly)
+                    if dot > 0.015 and not re.search(r"\bskew[XY]\s*\(", tr):
+                        skew += 1
+        for ch in el:
+            walk(ch, hidden)
+
+    walk(root, False)
+    return non_uniform, skew, aspect_none
+
+
+def audit_noun_spec(results, spec_path):
+    """Check batch concept diversity, single-noun entries and kill-list bans against nouns.json."""
+    with open(spec_path, encoding="utf-8") as fh:
+        spec = json.load(fh)
+    if "concepts" in spec and isinstance(spec["concepts"], dict):
+        mapping = spec["concepts"]
+        approved = {str(x).strip().lower() for x in spec.get("approved", [])}
+        banned = {str(x).strip().lower() for x in (spec.get("banned", []) or spec.get("kill_list", []))}
+    else:
+        mapping = {k: v for k, v in spec.items() if isinstance(v, list)}
+        approved, banned = set(), set()
+
+    norm_map = {os.path.basename(k): [str(x).strip().lower() for x in v if str(x).strip()]
+                for k, v in mapping.items()}
+    seen_pairs = {}
+    for info in results:
+        if "error" in info:
+            continue
+        fname = info["file"]
+        nouns = norm_map.get(fname)
+        if nouns is None:
+            continue
+        uniq = sorted(set(nouns))
+        info["nouns"] = uniq
+        def add(level, code, msg):
+            info["findings"].append({"level": level, "code": code, "message": msg})
+            info["score"] = max(0, info["score"] - {"FAIL": 25, "WARN": 8, "INFO": 1}[level])
+        bad = [x for x in uniq if x in banned]
+        if bad:
+            add("WARN", "banned-noun", f"Uses kill-list noun(s): {', '.join(bad)}.")
+        if approved:
+            extra = [x for x in uniq if x not in approved]
+            if extra:
+                add("INFO", "unlisted-noun", f"Uses noun(s) not in approved list: {', '.join(extra)}.")
+        if len(uniq) == 1:
+            add("INFO", "single-noun", f"Lists only 1 noun ('{uniq[0]}'); consider combining 2+ concrete nouns for distinction.")
+        if len(uniq) >= 2:
+            key = tuple(uniq)
+            if key in seen_pairs:
+                add("WARN", "duplicate-noun-pair", f"Shares exact noun combination ({' + '.join(uniq)}) with {seen_pairs[key]}.")
+            else:
+                seen_pairs[key] = fname
+
+
 def audit(path, bg=None):
     findings = []  # (level, code, message)
 
@@ -58,6 +234,8 @@ def audit(path, bg=None):
             add("INFO", "fractional-viewbox", "viewBox has fractional values; integer canvases are easier to grid.")
     if counts.get("text", 0) or counts.get("tspan", 0):
         add("FAIL", "live-text", "Contains <text>: final logos must use outlined paths (fonts differ per machine).")
+    if counts.get("textPath", 0):
+        add("WARN", "warped-text-path", "Uses <textPath>: auto-warped curved/badge lettering pinches counters and distorts stroke rhythm — draw curved letters optically as paths.")
     if counts.get("image", 0):
         add("FAIL", "raster-image", "Contains <image> (embedded raster). A logo master must be pure vector.")
     if counts.get("filter", 0):
@@ -125,6 +303,14 @@ def audit(path, bg=None):
             low = [f"{c} ({svglib.contrast_ratio(c, bgc):.1f}:1)" for c in colors if svglib.contrast_ratio(c, bgc) < 3]
             if low:
                 add("WARN", "low-contrast", f"Low contrast on {bgc}: " + ", ".join(low) + " — aim for ≥3:1 for logo parts, 4.5:1 for small text.")
+
+    non_uniform, skew, aspect_none = check_distortions(root)
+    if aspect_none:
+        add("WARN", "aspect-none", "preserveAspectRatio=\"none\" lets the mark stretch non-uniformly and ruins geometric balance.")
+    if non_uniform:
+        add("WARN", "non-uniform-scale", f"{non_uniform} element(s) apply non-uniform scaling (sx != sy). Redraw proportions cleanly so pure geometry stays undistorted.")
+    if skew:
+        add("WARN", "skew-transform", f"{skew} element(s) apply skew/shear transforms. Check whether the slant is deliberate and clean.")
 
     # --- strokes -----------------------------------------------------------------------------
     stroked = 0
@@ -199,6 +385,14 @@ def audit(path, bg=None):
         info["bbox_fill_ratio"] = round(fill_ratio, 3)
         if info.get("aspect_class") == "square" and fill_ratio < 0.35:
             add("INFO", "small-in-canvas", "The mark occupies little of its square canvas; tighten the viewBox or scale up.")
+        ink = estimate_ink_ratio(root, bb)
+        if ink is not None:
+            info["ink_fill_ratio"] = ink
+            if info.get("aspect_class") == "square" and stroked == 0:
+                if ink < 0.12:
+                    add("INFO", "light-ink-density", f"Filled ink fills only {ink:.0%} of its bounding box — check small-size legibility (72 px / 16 px).")
+                elif ink > 0.88:
+                    add("INFO", "heavy-ink-density", f"Filled ink fills {ink:.0%} of its bounding box — check whether counters stay open when reversed or tiny.")
     # aspect advice
     ac = info.get("aspect_class")
     if ac == "tall":
@@ -223,7 +417,8 @@ def print_report(info):
           f"anchors {info.get('anchors')}")
     if info.get("margins"):
         m = info["margins"]
-        print(f"margins L{m['left']} R{m['right']} T{m['top']} B{m['bottom']} · bbox fill {info.get('bbox_fill_ratio')}")
+        ink_part = f" · ink {info['ink_fill_ratio']:.0%}" if "ink_fill_ratio" in info else ""
+        print(f"margins L{m['left']} R{m['right']} T{m['top']} B{m['bottom']} · bbox fill {info.get('bbox_fill_ratio')}{ink_part}")
     order = {"FAIL": 0, "WARN": 1, "INFO": 2}
     if not info["findings"]:
         print("✔ no issues found")
@@ -238,6 +433,7 @@ def main():
     ap.add_argument("files", nargs="+")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--bg", help="background colour to test contrast against, e.g. '#ffffff'")
+    ap.add_argument("--noun-spec", help="JSON mapping concept files to approved brand nouns (checks duplicates, single-noun entries & kill list)")
     a = ap.parse_args()
     results, rc = [], 0
     for p in a.files:
@@ -246,6 +442,12 @@ def main():
         except Exception as exc:
             rc = 1
             results.append({"file": p, "error": str(exc)})
+    if a.noun_spec:
+        try:
+            audit_noun_spec(results, a.noun_spec)
+        except Exception as exc:
+            rc = 1
+            print(f"could not read --noun-spec '{a.noun_spec}': {exc}", file=sys.stderr)
     if a.json:
         print(json.dumps(results, indent=1, ensure_ascii=False))
     else:

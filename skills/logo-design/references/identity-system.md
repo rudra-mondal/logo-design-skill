@@ -22,8 +22,16 @@ more than a mark: a kit of parts, sub-brands, patterns, a dynamic identity, moti
   Consistency is central to branding; it doesn't preclude creativity. A predictable, lifeless system fails; power,
   clarity and freshness must accompany consistency.
 - **Clarity of message** — every element supports the logo and the intended perception; nothing competes with it.
-- **Derived, not duplicated** — the system grows *from* the mark (its angles, radii, colours, a fragment) but
-  complements rather than copies it.
+- **Derived, not duplicated (Visual DNA / "breadcrumbs")** — dissect the locked black-and-white mark *first*: its
+  positive-to-negative space ratio (e.g. a balanced `2:1:1` rhythm), monoweight vs. thick-thin contrast, sharp vs.
+  rounded corners, dominant angles and inline treatments. Propagate subtle hints of that geometry across matching
+  typography (e.g. circular mark → circular-skeleton sans or slab with small harmonised details such as round dots,
+  not crude literal gimmicks), badge outlines, icon sets, border radii, photo crops and patterns. Avoid pairing two
+  fonts that clash sharply or look awkwardly "almost the same". *(Run `python3 scripts/extract_dna.py final-symbol.svg`
+  to measure exact curve share, dominant angles, ink ratio, symmetry, optical nudge and matching type/pattern rules.)*
+- **Solve "make the logo bigger" at the root** — when stakeholders ask to enlarge the logo on an ad, poster or
+  header, the layout usually lacks unmistakable brand DNA and could belong to any competitor. Fix the layout by
+  embedding the brand's colour, voice and geometric breadcrumbs so it reads as yours *without* inflating the mark.
 - **Accommodate the user** — understand who will use the system (in-house designers, agencies, printers, franchisees,
   developers) and how; make it customisable within constraints.
 - **Flexibility** — other creatives will use it; plan enough variables to keep it fresh, and make it damage-proof so

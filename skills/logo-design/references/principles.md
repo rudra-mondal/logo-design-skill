@@ -145,6 +145,16 @@ Design implication: get the silhouette and the colour decision right first; ever
 - **Sculpt by subtraction.** Treat the process like sculpting: chip away weaker ideas, add and strip
   elements, then strip some more. Don't stop at the first acceptable result; the longer you stay with the
   form, the more correct it becomes.
+- **The "slightly scary" shaving rule.** Keep stripping detail until you go one step too far and the idea breaks;
+  then step back — *not* all the way to comfortable, but just past comfortable where it feels slightly scary. That edge
+  is usually the sweet spot between plain and cluttered.
+- **The 5-year simplification audit.** Right when a mark feels finished, ask: *"If I were hired five years from now to
+  simplify this mark one step further, what redundant stroke, notch or detail could I shave off while telling the exact
+  same story?"* If you find something obvious, cut it now.
+- **Originality ↔ Simplicity ↔ Storytelling.** These three forces pull against one another: adding more story erodes
+  simplicity, while stripping too far collapses into a generic shape (where a colour swap cannot create originality).
+  Aim for the smallest form that still tells a vivid, memorable story — concrete imagery beats forgettable defaults the
+  way an unusual name sticks longer than a plain one.
 - **The modernist vocabulary is shared ground.** Waves, stripes, stars, arrows, cubes, overlapping primitives
   with exclusions, half- and quarter-circles, spirals, repetition. Knowing this alphabet lets you compose on
   a solid foundation — but the vocabulary is shared, so push past its obvious combinations.
@@ -198,6 +208,15 @@ Design implication: get the silhouette and the colour decision right first; ever
 - Custom letterforms add ownership, but the further they depart from recognisable letter shapes, the faster
   they date.
 - Conceptual ideas outlive formal ones. Build the mark on an idea, not on an effect.
+- **Avoid one-laugh visual puns.** Marks built like a clever social-media gag get a smile on first sight and feel
+  stale on the second. Aim for marks that still feel calm, credible and proud **50 years from now**.
+- **The wearable pride ("hat") test.** Picture the mark embroidered on a plain cap or shirt: would staff and customers
+  genuinely feel comfortable wearing it off the clock? If people would take it off before heading out, it fails taste.
+- **Uncontrollable vs. controllable factors.** Equity compounds like an empty vessel filling over time. Three forces
+  sit outside the designer's control — *time*, *marketing budget* and *product quality* (massive exposure or an elite
+  product can sustain even a plain mark). Seven remain in your hands: *care/craft*, *objective visual balance*,
+  *originality*, *zero-friction functionality* (1-colour, engraving, tiny scale), *colour*, *story*, and *simplicity*.
+  Judge design quality on the seven you control.
 
 ---
 

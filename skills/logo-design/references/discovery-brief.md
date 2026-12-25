@@ -11,7 +11,8 @@ into a brief that anchors every later decision.
 4. Research you do yourself
 5. From answers to a brief (template)
 6. Word mapping — turning language into symbols
-7. Warning signs in a brief
+7. The Brand Noun List & Kill List — concrete visual alignment
+8. Warning signs in a brief
 
 ---
 
@@ -132,7 +133,9 @@ must be editors too.
 
 **Summary**: <one sentence: who they are, for whom, and why they're different>
 **Audience**: <primary / secondary; where they will meet the mark>
-**Brand adjectives**: <3–5 words>   **Avoid feeling**: <2–3 words>
+**Brand adjectives**: <3–5 words — govern tone, weight, radii & palette>   **Avoid feeling**: <2–3 words>
+**Approved brand nouns (10–15)**: <concrete, picturable nouns passing the closed-eyes test>
+**Kill list (never draw)**: <banned symbols, stakeholder dislikes, category clichés>
 **Promise / big idea**: <one line>
 **Competitive landscape**: <what the category looks like; what to avoid; open territory>
 **Mark type hypothesis**: <wordmark / combination / letterform ... and why> (see mark-types.md)
@@ -174,7 +177,43 @@ If neither the name nor the activity offers visual clues, use abstract keywords 
 
 ---
 
-## 7. Warning signs in a brief
+## 7. The Brand Noun List & Kill List — concrete visual alignment
+
+Never disappear with a vague brief and return with surprise symbols. A single unstated dislike (e.g. "I hate stars")
+can waste months of work. Build a shared, concrete visual sandbox *before* drawing.
+
+### Separate adjectives from nouns
+- **Adjectives** (*calm, bold, warm, technical*) are great for **execution style** — stroke weight, corner radius,
+  colour mood and typography. They are terrible drawing prompts.
+- **Concrete nouns** (*anchor, shield, loom, arch, fox, ribbon, compass*) are **visual subject matter**. Every entry on
+  the Brand Noun List must pass the **closed-eyes test**: close your eyes, say the word, and a clear icon should
+  appear immediately. Ban adjectives, verbs and abstract vibe words ("trust", "innovative", "super cool", "modern").
+
+### Four-step workflow
+1. **Seed list (15–25 grouped nouns)** — draft your own categorized list first (not a flat laundry list):
+   - *Literal business* (e.g. citrus drink): slice, peel, leaf, tree, drop, glass.
+   - *Abstract business* (e.g. consultancy): group by meaning first (*Trust*: shield, lock, key, oak; *Union*: knot,
+     interlocking rings, bridge, dovetail), then fill strictly with concrete objects.
+   - *Civic / multi-focus*: buckets such as *People* (joined hands, stride, silhouette), *Place* (shoreline, ridge,
+     archway), *Nature* (leaf, pine, acorn, heron).
+2. **Client / stakeholder pass (hard time cap)** — ask the client to add their own concrete nouns in **1–2 hours max**.
+   For committees, gather each stakeholder's list separately and merge into one categorized master list (often 60–70
+   items).
+3. **Guided narrowing → Kill List (the real payoff)** — prune together down to **10–15 approved nouns** (or as tight as
+   3 for a razor-sharp brief; practically only 5–10 will make it into concepts). Immediately strike anything unwanted
+   or too intricate to simplify cleanly — **eliminating bad symbols upfront is the primary value of this step**.
+4. **Visual building-blocks fallback** — if a client or stakeholder stays stuck submitting adjectives and doesn't grasp
+   a word list, replace the words with a simple SVG contact sheet of **literal icon options** (e.g. 5-point vs. 6-point
+   star, sharp vs. rounded shield, line vs. solid leaf). Reacting to pictures removes misunderstanding instantly.
+
+*(For fast-track single-turn requests, generate the categorized seed list + proposed kill list explicitly in the
+brief, mark them as assumptions, and invite the user to strike anything before locking final concepts. To turn
+approved nouns into diverse, anti-fixation 2-noun pairings plus a starter `nouns.json` for `svg_audit.py --noun-spec`,
+run `python3 scripts/noun_matrix.py --spec brief-nouns.json --count 15 --emit-noun-spec nouns.json`.)*
+
+---
+
+## 8. Warning signs in a brief
 
 - **"Total creative freedom."** Usually means the client has no vision and expects the designer to supply one
   — which takes many more rounds. Ask for stylistic references (marks they like/dislike and why) to calibrate.

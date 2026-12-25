@@ -106,6 +106,8 @@ systematic and gridding later is trivial. Keep a list of the radii and angles yo
      must be outlined before delivery. Never ship `<text>` as the final master.
 - When drawing letters: consistent stem width, overshoot on round letters, thinner horizontals, optical spacing
   (see `typography.md`).
+- **Curved badge and crest lettering:** construct letters optically along the curve as paths — never use `<textPath>`
+  or automated warp/envelope effects, which pinch inner counters and distort stroke rhythm.
 
 ## 7. Colour, gradients, variants
 
@@ -159,6 +161,8 @@ These are starting points; refine proportions and add the concept's twist.
 | Avoid | Why | Instead |
 |---|---|---|
 | `<text>` | font dependence | outlined paths |
+| `<textPath>` / envelope warps | pinched counters, uneven stroke weights | optically drawn curved paths |
+| non-uniform `scale(sx, sy)` / `skew` / `preserveAspectRatio="none"` | breaks pure geometric balance (even 10% ruins symmetry) | redraw proportions cleanly inside the viewBox |
 | `<image>` / embedded PNG | not vector, blurry | vector paths |
 | `filter` (blur, shadow, glow) | inconsistent rendering, not printable | flat shapes; simulate shadow with a darker shape |
 | many `<mask>`/`clipPath` | tool compatibility | bake into paths |
